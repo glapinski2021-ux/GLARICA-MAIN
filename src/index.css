@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-primary: #080808;
+    --bg-secondary: #111111;
+    --bg-tertiary: #181818;
+    --border-dark: #242424;
+    --text-muted: #777777;
+    --silver-accent: #C0C0C0;
+    --text-pure: #FFFFFF;
+  }
+
+  body {
+    background-color: #080808;
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom metallic silver gradient text and borders */
+.silver-text {
+  background: linear-gradient(180deg, #FFFFFF 0%, #C0C0C0 60%, #888888 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.silver-border-glow {
+  box-shadow: 0 0 0 1px rgba(192, 192, 192, 0.15), 0 8px 30px -10px rgba(0, 0, 0, 0.8);
+}
+
+.silver-border-glow:hover {
+  box-shadow: 0 0 0 1px rgba(192, 192, 192, 0.35), 0 16px 40px -12px rgba(192, 192, 192, 0.08);
+}
+
+.metallic-badge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(192, 192, 192, 0.03) 100%);
+  border: 1px solid rgba(192, 192, 192, 0.18);
+}
+
+/* Tech grid subtle pattern */
+.bg-tech-grid {
+  background-image: radial-gradient(rgba(192, 192, 192, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle silver sheen and shimmer animations */
+@keyframes sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.animate-sheen {
+  animation: sheen 3s infinite ease-in-out;
+}
+
+@keyframes silverShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.silver-shimmer-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(192, 192, 192, 0.03) 20%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(192, 192, 192, 0.03) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: silverShimmer 7s infinite ease-in-out;
+}
+
+@keyframes floatSlight {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: floatSlight 6s ease-in-out infinite;
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+::-webkit-scrollbar-thumb {
+  background: #242424;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #383838;
+}

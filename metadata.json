@@ -1,0 +1,6 @@
+{
+  "name": "GLARICA CORP. — Softwares para Windows",
+  "description": "Plataforma oficial de desenvolvimento e distribuição de softwares nativos para Windows por GLARICA CORP. Ferramentas de alta performance, estabilidade e design refinado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
