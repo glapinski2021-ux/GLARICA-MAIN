@@ -20,6 +20,12 @@ add('public get published','ALLOW','get',doc,null,null,pub);
 add('public get draft','DENY','get',doc,null,null,draft);
 add('ordinary get draft','DENY','get',doc,other,null,draft);
 add('admin get draft','ALLOW','get',doc,admin,null,draft);
+add('admin list drafts','ALLOW','list',doc,admin,null,draft,undefined,{limit:30});
+add('anonymous list drafts','DENY','list',doc,null,null,draft,undefined,{limit:30});
+add('ordinary list drafts','DENY','list',doc,other,null,draft,undefined,{limit:30});
+add('non-google admin list drafts','DENY','list',doc,{uid:admin.uid,token:{email_verified:true,firebase:{sign_in_provider:'password'}}},null,draft,undefined,{limit:30});
+add('unverified admin list drafts','DENY','list',doc,{uid:admin.uid,token:{email_verified:false,firebase:{sign_in_provider:'google.com'}}},null,draft,undefined,{limit:30});
+
 add('anonymous create','DENY','create',doc,null,pub);
 add('ordinary create','DENY','create',doc,other,pub);
 add('admin draft create','ALLOW','create',doc,admin,draft);
@@ -50,6 +56,6 @@ async function main(){await requireAuth({...account,project:'glarica-main'});con
 async function run(name,source,items){const body={source:{files:[{name:'firestore.rules',content:source}]},testSuite:{testCases:items.map(x=>x.c)}};const r=await client.post('/projects/glarica-main:test',body,{skipLog:{body:true,resBody:true}});const b=r.body;console.log(name+' HTTP='+r.status+' ISSUES='+JSON.stringify(b.issues||[]));const results=b.testResults||[];let ok=0;for(let i=0;i<items.length;i++){const v=results[i];console.log((v?.state==='SUCCESS'?'PASS':'FAIL')+' '+items[i].label+' '+(v?.state||'NO_RESULT'));if(v?.state==='SUCCESS')ok++;else console.log(JSON.stringify({debug:v?.debugMessages,error:v?.errorMessages}).slice(0,500));}console.log(name+'_RESULT='+ok+'/'+items.length);return ok===items.length;}
 const candidate=actual.replace(match[0],"let adminUid = '"+admin.uid+"';");
 const lockedSource=actual.replace(match[0],"let adminUid = '';");
-const locked=[...tests.filter(x=>x.label==='public get published'||x.label==='public get draft'),...tests.filter(x=>x.label==='admin draft create'||x.label==='admin get draft'||x.label==='admin version create').map(x=>({label:'locked '+x.label,c:{...x.c,expectation:'DENY'}}))];
+const locked=[...tests.filter(x=>x.label==='public get published'||x.label==='public get draft'),...tests.filter(x=>x.label==='admin draft create'||x.label==='admin get draft'||x.label==='admin version create'||x.label==='admin list drafts').map(x=>({label:'locked '+x.label,c:{...x.c,expectation:'DENY'}}))];
 const a=await run('ADMIN_CANDIDATE',candidate,tests);const b=await run('LOCKED_VARIANT',lockedSource,locked);if(!a||!b)process.exitCode=1;}
 main().catch(e=>{console.error('RULE_TEST_ERROR '+e.message);process.exitCode=1});
