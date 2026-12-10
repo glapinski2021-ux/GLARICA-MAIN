@@ -1,0 +1,13 @@
+# Cloudflare Pages — configuração e homologação
+## Configuração do projeto
+- Conta Cloudflare: glapinski.2021@gmail.com; plano gratuito. Não contratar Workers Paid, R2, Storage, Blaze ou domínio nesta fase.
+- GitHub: glapinski2021-ux/GLARICA-MAIN; publicar primeiro a branch development após autenticação do proprietário. Manter main intacta durante homologação. Cloudflare Pages integrado ao Git, não Direct Upload (a escolha do tipo de projeto é importante). Autorizar a aplicação GitHub somente neste repositório.
+- Nome sugerido: glarica-main (sujeito à disponibilidade). Framework React (Vite) ou None; diretório raiz do repositório; comando npm run build:pages; saída dist; Node.js 22.23.4 (.node-version); build system v3. Instalação padrão de dependências pelo Cloudflare; lockfile versionado.
+- Seis variáveis públicas VITE_* listadas em .env.example; preencher a partir da configuração local validada em .firebase/cloudflare-public-vars.local.txt (arquivo ignorado; não enviar ao GitHub). São dados do cliente web, não tokens/segredos de servidor. Configure para Production e Preview antes de iniciar build. Nunca enviar .env.local completo, credenciais de serviço, PAT ou tokens CLI.
+- build:pages falha se faltar configuração ou se projeto, app, UID ou contato divergir. Não contorna regras Firestore. A publicação nesta fase é ambiente de homologação com catálogo vazio, não lançamento oficial.
+## Segurança e SEO
+- public/_headers aplica nosniff, DENY framing, referrer policy e restrição de câmera/microfone/geolocalização. X-Robots-Tag noindex, nofollow temporário durante homologação. Remover na fase 14 apenas quando lançamento autorizado. Não aplicar COOP restritivo/CSP sem testar Google popup e SDK. Testar cabeçalhos no endereço real. Rotas hash usam HTML raiz, não precisam de redirects customizados.
+- Autorizar exclusivamente host pages.dev confirmado do projeto no Firebase Authentication antes de testar Google login. Previews com subdomínio efêmero não devem ser autorizados indiscriminadamente. Domínio customizado e canonical/OG/sitemap na fase 12; publicação e remoção de noindex na 14. Atualizar privacidade com Cloudflare após deploy.
+## Validação
+- Confirmar GitHub remoto e commit de deployment, build com env correto, HTTPS, cabeçalhos, catálogo vazio, contato, erros e login admin no host definitivo. Nenhum programa cadastrado, nenhum executável enviado.
+- Fontes: https://developers.cloudflare.com/pages/get-started/git-integration/ ; https://developers.cloudflare.com/pages/configuration/build-image/ ; https://developers.cloudflare.com/pages/configuration/headers/ .
