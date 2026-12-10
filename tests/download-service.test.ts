@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { safeDownloadUrl, createDownloadMetrics } from '../src/services/downloadService.ts';
+import type { ReleaseAsset } from '../src/types/catalog.ts';
+const r:ReleaseAsset={version:'v1.0.0',downloadUrl:'https://github.com/glapinski2021-ux/fixture/releases/download/v1.0.0/Fixture.zip',fileName:'Fixture.zip',sizeBytes:1024,sha256:'a'.repeat(64),releaseDate:1760000000000,notes:'fixture in memory only',signatureStatus:'unknown'};
+let n=0;
+assert.equal(safeDownloadUrl(r),r.downloadUrl);n++;
+for(const bad of [null,{...r,downloadUrl:'javascript:alert(1)'},{...r,downloadUrl:r.downloadUrl.replace('glapinski2021-ux','other')},{...r,downloadUrl:r.downloadUrl.replace('fixture','..')},{...r,downloadUrl:r.downloadUrl+'?x=1'},{...r,fileName:'Other.zip'},{...r,sha256:'bad'},{...r,sizeBytes:2147483648}]){assert.equal(safeDownloadUrl(bad),null);n++}
+let time=1000,calls=0,fail=false,count=0;
+const metric=createDownloadMetrics(async release=>{calls++;if(fail)throw Error('offline');return {id:1,downloadCount:count,sha256:release.sha256,sizeBytes:release.sizeBytes}},()=>time);
+const results=await Promise.all([metric.get(r),metric.get(r),metric.get(r)]);
+assert.equal(calls,1);n++;
+assert.deepEqual(results,[{count:0,checkedAt:1000},{count:0,checkedAt:1000},{count:0,checkedAt:1000}]);n++;
+time+=299999;count=12;assert.equal((await metric.get(r))?.count,0);assert.equal(calls,1);n++;
+time+=1;assert.equal((await metric.get(r))?.count,12);assert.equal(calls,2);n++;
+const changed={...r,sha256:'b'.repeat(64)};assert.equal((await metric.get(changed))?.count,12);assert.equal(calls,3);n++;
+time+=300000;fail=true;assert.equal(await metric.get(r),null);assert.equal(calls,4);n++;
+assert.equal(await metric.get(r),null);assert.equal(calls,4);n++;
+time+=60000;fail=false;count=13;assert.equal((await metric.get(r))?.count,13);assert.equal(calls,5);n++;
+assert.equal(await metric.get({...r,sha256:'bad'}),null);assert.equal(calls,5);n++;
+const invalid=createDownloadMetrics(async()=>({id:1,downloadCount:-1,sha256:r.sha256,sizeBytes:r.sizeBytes}));assert.equal(await invalid.get(r),null);n++;
+const mismatch=createDownloadMetrics(async()=>({id:1,downloadCount:3,sha256:'c'.repeat(64),sizeBytes:r.sizeBytes}));assert.equal(await mismatch.get(r),null);n++;
+console.log('DOWNLOAD_SERVICE_TESTS_PASS='+n);

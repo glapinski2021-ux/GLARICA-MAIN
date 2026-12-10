@@ -1,0 +1,7 @@
+# Downloads e integridade
+- Links diretos HTTPS para assets versionados do GitHub Releases, sem cadastro, intermediário, arquivo de manifesto ou armazenamento de binários no Firebase.
+- A URL é validada novamente no componente de link, inclusive versões antigas. Metadados inválidos não geram link clicável. A publicação administrativa verifica o asset na API antes de salvar.
+- A consulta de contagem acontece somente quando o visitante pede na página de detalhes. Usa download_count do arquivo atual, não cliques locais, usuários únicos ou total de versões. Zero é exibido apenas quando recebido da API. Sem valor em erro/limite; não há escrita em Firestore, token ou rastreamento adicional. Cache em memória por URL, tamanho e SHA-256: 5 minutos de sucesso, 60 segundos de falha, até 100 entradas e requisições concorrentes deduplicadas. Uma atualização dentro do cache reutiliza o último resultado e mostra horário original.
+- O download direto continua disponível quando a API de metadados estiver indisponível; não significa que o arquivo ainda exista. A origem GitHub pode remover um arquivo ou retornar erro. O proprietário deve despublicar releases revogadas e usar tags imutáveis quando possível.
+- SHA-256 é checksum e não assinatura nem garantia antimalware. O visitante pode copiar e comparar via Get-FileHash antes de executar. Nunca orientar a ignorar alertas SmartScreen.
+- Nenhum programa ou binário real será criado/testado sem autorização. Testes usam objetos em memória; a homologação de download real fica para o primeiro programa autorizado.
