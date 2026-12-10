@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { normalizeContactEmail } from '../src/services/contact.ts';
+assert.equal(normalizeContactEmail(undefined),null);
+assert.equal(normalizeContactEmail(''),null);
+assert.equal(normalizeContactEmail('support@example.org'),'support@example.org');
+assert.equal(normalizeContactEmail(' support@example.org '),'support@example.org');
+assert.equal(normalizeContactEmail('x@y'),null);
+assert.equal(normalizeContactEmail('x@y.org?subject=spam'),null);
+assert.equal(normalizeContactEmail('x@y.org\nBcc:z@z.org'),null);
+assert.equal(normalizeContactEmail('mailto:x@y.org'),null);
+console.log('CONTACT_TESTS_PASS=8');

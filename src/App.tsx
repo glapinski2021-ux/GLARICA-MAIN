@@ -25,6 +25,7 @@ export default function App(){
   const [detailRetry,setDetailRetry]=useState(0);
   const slug=getSlug(hash);
   const admin=hash==='admin';
+  useEffect(()=>{document.title=admin?'Painel administrativo | GLARICA':slug!==null&&detail?.slug===slug?detail.name+' | GLARICA':'GLARICA CORP. — Softwares para Windows';const robots=document.querySelector('meta[name=robots]');robots?.setAttribute('content',admin?'noindex, nofollow':'index, follow')},[admin,slug,detail]);
 
   const load=useCallback(async(force=false)=>{
     setLoading(true);setError(null);setPageError(null);
@@ -32,7 +33,7 @@ export default function App(){
     catch{setError('catalog-unavailable')}
     finally{setLoading(false)}
   },[]);
-  useEffect(()=>{if(!admin)void load(true)},[load,admin]);
+  useEffect(()=>{if(!admin&&slug===null)void load(true)},[load,admin,slug]);
   useEffect(()=>{const update=()=>setHash(getHash());window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);
   useEffect(()=>{
     if(slug===null)return;
@@ -49,8 +50,9 @@ export default function App(){
   return <div className="min-h-screen bg-[#080808] text-white flex flex-col font-sans relative">
     <div className="fixed inset-0 bg-tech-grid opacity-30 pointer-events-none z-0" aria-hidden="true"/>
     <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-white/[0.035] via-[#C0C0C0]/[0.015] to-transparent blur-3xl pointer-events-none z-0" aria-hidden="true"/>
+    <a href="#conteudo-principal" onClick={e=>{e.preventDefault();document.getElementById("conteudo-principal")?.focus()}} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-black focus:p-3">Ir ao conteúdo principal</a>
     <Navbar onNavigate={navigate} currentSection={slug!==null?'programas':hash||'inicio'}/>
-    <main className={`flex-1 relative z-10 ${admin||slug!==null?'pt-24':''}`}>
+    <main id="conteudo-principal" tabIndex={-1} className={`flex-1 relative z-10 ${admin||slug!==null?'pt-24':''}`}>
       {admin?<Suspense fallback={<p role="status" className="p-12 text-center">Carregando painel...</p>}><AdminPanel onBack={()=>navigate('inicio')}/></Suspense>:slug!==null?(detailState==='ready'&&detail&&detail.slug===slug?<SoftwareDetail key={detail.slug} software={detail} onBack={()=>navigate('programas')}/>:<section className="max-w-2xl mx-auto p-8 py-24 text-center"><h1 role="status" className="text-xl font-bold mb-4">{detailState==='error'?'Não foi possível carregar o programa':detailState==='missing'?'Programa não encontrado':'Carregando programa...'}</h1>{detailState==='error'&&<button className="underline mr-4" onClick={()=>setDetailRetry(x=>x+1)}>Tentar novamente</button>}<button onClick={()=>navigate('programas')} className="underline text-sm">Voltar ao catálogo</button></section>):<>
         <Hero onExploreClick={()=>navigate('programas')} onAboutClick={()=>navigate('sobre')}/>
         <SoftwareCatalog softwares={items} loading={loading} error={error} hasMore={page?.hasMore??false} loadingMore={loadingMore} pageError={pageError} onRetry={()=>void load(true)} onMore={()=>void more()} onSelectSoftware={sw=>{window.location.hash='programa/'+sw.slug}}/>

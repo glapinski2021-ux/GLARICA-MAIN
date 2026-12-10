@@ -3,7 +3,7 @@ import { Shield, Zap, Terminal, CheckCircle2, Lock, Cpu } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   return (
-    <section id="sobre" className="py-10 md:py-14 relative border-t border-white/[0.06]">
+    <section id="sobre" className="scroll-mt-24 py-10 md:py-14 relative border-t border-white/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

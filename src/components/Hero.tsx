@@ -14,7 +14,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onAboutClick }) => {
         {/* Logotipo Oficial da GLARICA CORP. com animação de flutuação mantida */}
         <div className="relative z-10 flex items-center justify-center px-4 w-full">
           <img
-            src="/assets/aistudio/bannerGcorp_5940e69c.png"
+            src="/assets/aistudio/bannerGcorp_5940e69c.webp"
             alt="GLARICA CORP. Logotipo Oficial"
             className="w-full max-w-[65vw] sm:max-w-sm md:max-w-md lg:max-w-lg h-auto max-h-[135px] sm:max-h-[175px] object-contain animate-float drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-[1.01]"
           />
@@ -25,10 +25,10 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onAboutClick }) => {
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto">
 
           {/* Subtítulo arquitetural unboxed - Compacto */}
-          <div className="flex items-center gap-2 text-[11px] sm:text-xs font-medium tracking-widest text-[#777777] uppercase mb-1.5">
-            <span>Arquitetura Nativa Windows</span>
+          <div className="flex flex-wrap justify-center items-center gap-2 text-[11px] sm:text-xs font-medium tracking-widest text-[#777777] uppercase mb-1.5">
+            <span>Softwares para Windows</span>
             <span aria-hidden="true" className="text-[#383838]">·</span>
-            <span>Alta Performance</span>
+            <span>Distribuição independente</span>
             <span aria-hidden="true" className="text-[#383838]">·</span>
             <span>Downloads gratuitos</span>
           </div>

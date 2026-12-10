@@ -16,11 +16,11 @@
   body {
     background-color: #080808;
     color: #FFFFFF;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: Consolas, 'Courier New', monospace;
   }
 }
 
@@ -109,4 +109,9 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #383838;
+}
+
+:focus-visible { outline: 2px solid #C0C0C0; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
