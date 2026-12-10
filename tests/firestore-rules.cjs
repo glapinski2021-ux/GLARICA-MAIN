@@ -8,7 +8,9 @@ const account=getAllAccounts().find(a=>a.user?.email===process.env.GLARICA_FIREB
 if(!account)throw Error('Authorized account missing');
 const root='/databases/(default)/documents', doc=root+'/softwares/test-app', ver=doc+'/versions/v1.0.0';
 const auth=uid=>({uid,token:{email_verified:true,firebase:{sign_in_provider:'google.com'}}});
-const admin=auth('qa-admin-only'), other=auth('qa-other');
+const verifiedUid=process.env.GLARICA_VERIFIED_ADMIN_UID || '';
+if(verifiedUid && !/^[A-Za-z0-9_-]{1,128}$/.test(verifiedUid))throw Error('Invalid verified UID');
+const admin=auth(verifiedUid||'qa-admin-only'), other=auth('qa-other');
 const release={version:'v1.0.0',downloadUrl:'https://github.com/glapinski2021-ux/test/releases/download/v1.0.0/Test.exe',fileName:'Test.exe',sizeBytes:1024,sha256:'a'.repeat(64),releaseDate:1760000000000,notes:'QA fixture',signatureStatus:'unknown'};
 const draft={slug:'test-app',name:'Test',tagline:'',description:'Test',category:'system-utilities',icon:'Terminal',screenshots:[],platform:'windows-x64',requirements:{minimum:'Windows',recommended:''},features:'',published:false,featured:false,currentRelease:null,createdAt:1760000000000,updatedAt:1760000000000};
 const pub={...draft,published:true,currentRelease:release};
@@ -44,9 +46,10 @@ add('admin version create','ALLOW','create',ver,admin,{published:true,release},n
 add('admin version mismatch','DENY','create',ver,admin,{published:true,release:{...release,version:'v2'}},null,[{function:'exists',args:[{exact_value:doc}],result:{value:true}}]);
 add('admin version parent missing','DENY','create',ver,admin,{published:true,release},null,[{function:'exists',args:[{exact_value:doc}],result:{value:false}}]);
 add('ordinary version create','DENY','create',ver,other,{published:true,release});
-async function main(){await requireAuth({...account,project:'glarica-main'});const client=new Client({urlPrefix:rulesOrigin(),apiVersion:'v1'});const actual=fs.readFileSync('firestore.rules','utf8'); if(!actual.includes("let adminUid = '';"))throw Error('Unexpected admin placeholder');
+async function main(){await requireAuth({...account,project:'glarica-main'});const client=new Client({urlPrefix:rulesOrigin(),apiVersion:'v1'});const actual=fs.readFileSync('firestore.rules','utf8'); const match=actual.match(/let adminUid = '([A-Za-z0-9_-]*)';/);if(!match)throw Error("Admin rule not found");if(match[1] && match[1]!==verifiedUid)throw Error("Set verified UID for active rules");
 async function run(name,source,items){const body={source:{files:[{name:'firestore.rules',content:source}]},testSuite:{testCases:items.map(x=>x.c)}};const r=await client.post('/projects/glarica-main:test',body,{skipLog:{body:true,resBody:true}});const b=r.body;console.log(name+' HTTP='+r.status+' ISSUES='+JSON.stringify(b.issues||[]));const results=b.testResults||[];let ok=0;for(let i=0;i<items.length;i++){const v=results[i];console.log((v?.state==='SUCCESS'?'PASS':'FAIL')+' '+items[i].label+' '+(v?.state||'NO_RESULT'));if(v?.state==='SUCCESS')ok++;else console.log(JSON.stringify({debug:v?.debugMessages,error:v?.errorMessages}).slice(0,500));}console.log(name+'_RESULT='+ok+'/'+items.length);return ok===items.length;}
-const candidate=actual.replace("let adminUid = '';","let adminUid = 'qa-admin-only';");
+const candidate=actual.replace(match[0],"let adminUid = '"+admin.uid+"';");
+const lockedSource=actual.replace(match[0],"let adminUid = '';");
 const locked=[...tests.filter(x=>x.label==='public get published'||x.label==='public get draft'),...tests.filter(x=>x.label==='admin draft create'||x.label==='admin get draft'||x.label==='admin version create').map(x=>({label:'locked '+x.label,c:{...x.c,expectation:'DENY'}}))];
-const a=await run('SIMULATED_ADMIN',candidate,tests);const b=await run('REAL_LOCKED',actual,locked);if(!a||!b)process.exitCode=1;}
+const a=await run('ADMIN_CANDIDATE',candidate,tests);const b=await run('LOCKED_VARIANT',lockedSource,locked);if(!a||!b)process.exitCode=1;}
 main().catch(e=>{console.error('RULE_TEST_ERROR '+e.message);process.exitCode=1});

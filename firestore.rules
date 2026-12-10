@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Replace the empty UID only after the owner completes verified Google sign-in.
     function isAdmin() {
-      let adminUid = '';
+      let adminUid = 'KOv4Uxwk5NY0g4unew3UU3TnMwV2';
       return adminUid.size() > 0 && request.auth != null
         && request.auth.uid == adminUid
         && request.auth.token.email_verified == true
