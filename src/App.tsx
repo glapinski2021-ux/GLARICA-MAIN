@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { getCatalog, getNextCatalogPage, getPublishedSoftware, type CatalogPage, type PublicSoftware } from './services/catalogService';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -8,6 +8,7 @@ import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 
+const AdminPanel=lazy(()=>import('./components/AdminPanel').then(m=>({default:m.AdminPanel})));
 const getHash=()=>window.location.hash.replace(/^#/,'');
 const getSlug=(hash:string)=>/^(?:programa|software)\//.test(hash)?hash.split('/').slice(1).join('/'):null;
 
@@ -23,6 +24,7 @@ export default function App(){
   const [detailState,setDetailState]=useState<'loading'|'ready'|'missing'|'error'>('loading');
   const [detailRetry,setDetailRetry]=useState(0);
   const slug=getSlug(hash);
+  const admin=hash==='admin';
 
   const load=useCallback(async(force=false)=>{
     setLoading(true);setError(null);setPageError(null);
@@ -30,7 +32,7 @@ export default function App(){
     catch{setError('catalog-unavailable')}
     finally{setLoading(false)}
   },[]);
-  useEffect(()=>{void load()},[load]);
+  useEffect(()=>{if(!admin)void load(true)},[load,admin]);
   useEffect(()=>{const update=()=>setHash(getHash());window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);
   useEffect(()=>{
     if(slug===null)return;
@@ -49,11 +51,11 @@ export default function App(){
     <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-white/[0.035] via-[#C0C0C0]/[0.015] to-transparent blur-3xl pointer-events-none z-0" aria-hidden="true"/>
     <Navbar onNavigate={navigate} currentSection={slug!==null?'programas':hash||'inicio'}/>
     <main className="flex-1 relative z-10">
-      {slug!==null?(detailState==='ready'&&detail&&detail.slug===slug?<SoftwareDetail key={detail.slug} software={detail} onBack={()=>navigate('programas')}/>:<section className="max-w-2xl mx-auto p-8 py-24 text-center"><h1 role="status" className="text-xl font-bold mb-4">{detailState==='error'?'Não foi possível carregar o programa':detailState==='missing'?'Programa não encontrado':'Carregando programa...'}</h1>{detailState==='error'&&<button className="underline mr-4" onClick={()=>setDetailRetry(x=>x+1)}>Tentar novamente</button>}<button onClick={()=>navigate('programas')} className="underline text-sm">Voltar ao catálogo</button></section>):<>
+      {admin?<Suspense fallback={<p role="status" className="p-12 text-center">Carregando painel...</p>}><AdminPanel onBack={()=>navigate('inicio')}/></Suspense>:slug!==null?(detailState==='ready'&&detail&&detail.slug===slug?<SoftwareDetail key={detail.slug} software={detail} onBack={()=>navigate('programas')}/>:<section className="max-w-2xl mx-auto p-8 py-24 text-center"><h1 role="status" className="text-xl font-bold mb-4">{detailState==='error'?'Não foi possível carregar o programa':detailState==='missing'?'Programa não encontrado':'Carregando programa...'}</h1>{detailState==='error'&&<button className="underline mr-4" onClick={()=>setDetailRetry(x=>x+1)}>Tentar novamente</button>}<button onClick={()=>navigate('programas')} className="underline text-sm">Voltar ao catálogo</button></section>):<>
         <Hero onExploreClick={()=>navigate('programas')} onAboutClick={()=>navigate('sobre')}/>
         <SoftwareCatalog softwares={items} loading={loading} error={error} hasMore={page?.hasMore??false} loadingMore={loadingMore} pageError={pageError} onRetry={()=>void load(true)} onMore={()=>void more()} onSelectSoftware={sw=>{window.location.hash='programa/'+sw.slug}}/>
         <AboutSection/><ContactSection/>
       </>}
-    </main><Footer onNavigate={navigate}/>
+    </main><Footer onNavigate={navigate} onOpenAdmin={()=>navigate('admin')}/>
   </div>
 }

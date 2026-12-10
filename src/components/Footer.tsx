@@ -3,10 +3,10 @@ import { Shield, FileText, X } from 'lucide-react';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
-  onOpenAdminPreview?: () => void;
+  onOpenAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdminPreview }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdmin }) => {
   const [legalModal, setLegalModal] = useState<'termos' | 'privacidade' | null>(null);
 
   return (
@@ -99,13 +99,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdminPreview }
                   <span>Política de Privacidade (Zero Telemetria)</span>
                 </button>
               </li>
-              {onOpenAdminPreview && <li className="pt-2">
+              {onOpenAdmin && <li className="pt-2">
                 <button
-                  onClick={onOpenAdminPreview}
+                  onClick={onOpenAdmin}
                   className="text-[11px] font-mono text-[#666666] hover:text-[#C0C0C0] transition-colors cursor-pointer flex items-center gap-1"
-                  title="Estrutura arquitetural preparada para cadastro e edição futura de softwares"
+                  title="Acesso exclusivo do administrador"
                 >
-                  <span>[ Gerenciamento de Programas · Modo Desenvolvedor ]</span>
+                  <span>Área administrativa</span>
                 </button>
               </li>}
             </ul>
