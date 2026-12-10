@@ -1,0 +1,14 @@
+# Distribuição de programas via GitHub Releases
+## Decisão
+Não criar programas, rascunhos, arquivos de distribuição, tags ou releases até autorização expressa do proprietário. O catálogo real continua vazio. Os repositórios de distribuição serão criados por programa quando houver um binário real, na conta glapinski2021-ux. O código-fonte de cada programa pode permanecer em outro repositório privado. Nunca coloque PAT, senhas, chaves privadas ou código confidencial no repositório público.
+## Procedimento futuro
+1. Prepare e teste o executável legítimo, MSI ou ZIP em seu projeto de origem. Confira licença, assinatura digital (se houver), requisitos, antivírus e ausência de segredos.
+2. Escolha um repositório público específico de distribuição; inicialize com README e informações de licença. A criação/publicação depende de autorização do proprietário. GLARICA-MAIN continua sendo apenas o código do site.
+3. Escolha uma tag de versão estável com ASCII simples. Use nomes de arquivo ASCII, sem espaços, extensão .exe/.msi/.zip. Arquivo individual deve ser menor que 2 GiB.
+4. Execute, na raiz do site, `node tools/inspect-release.mjs "C:\\caminho\\arquivo.exe" nome-do-repositorio v1.0.0`. O utilitário calcula SHA-256 e tamanho em bytes por streaming e imprime JSON local. Não faz upload, não cria arquivos e não altera banco.
+5. Pela interface do GitHub, crie uma release nessa tag, descreva mudanças, anexe o arquivo exato, revise visibilidade e publique. Ative releases imutáveis quando apropriado e disponível. Não substitua um arquivo de versão publicado; use outra tag.
+6. No painel GLARICA, crie o rascunho real, cadastre a versão, informe URL, SHA-256, tamanho, data e status de assinatura corretamente. A validação consulta a API pública de releases e compara arquivo, tamanho e digest antes de salvar. Release privada, ausente, incompleta ou divergente é rejeitada. Sem digest oficial disponível, o fluxo bloqueia automaticamente; revisar manualmente antes de qualquer mudança de política.
+7. Confira requisitos, imagens e detalhes. Publique somente depois de verificar o download e checksum do binário real. Despublicar no catálogo não remove a release pública do GitHub; remova/revogue o asset na origem se necessário. Não reutilize tags.
+## Segurança e limites
+Consultas REST públicas sem token; a API tem limites por IP e pode retornar 403/429. A validação não executa nem baixa o binário, não certifica ausência de malware, e não substitui conferência de assinatura digital. O SHA-256 compara integridade, não prova autoria. Não usar o serviço como CDN geral; manter distribuição de software própria conforme termos do GitHub. A fase 09 implementará métricas e UX de download, sem contagens fictícias.
+Referências: https://docs.github.com/en/rest/releases/releases ; https://docs.github.com/en/rest/releases/assets ; https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api .
