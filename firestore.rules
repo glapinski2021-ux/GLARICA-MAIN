@@ -1,9 +1,102 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Initial deny-all baseline.
-    match /{document=**} {
-      allow read, write: if false;
+    // Replace the empty UID only after the owner completes verified Google sign-in.
+    function isAdmin() {
+      let adminUid = '';
+      return adminUid.size() > 0 && request.auth != null
+        && request.auth.uid == adminUid
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    function slugValid(value) {
+      return text(value, 1, 80) && value.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+    }
+    function categoryValid(value) {
+      return value in ['security-network', 'automation-productivity', 'system-utilities', 'multimedia-audio', 'developer-tools'];
+    }
+    function imageValid(value) {
+      return text(value, 1, 500) && value.matches('^/assets/[A-Za-z0-9_./-]+$')
+        && !value.matches('.*[.][.].*') && !value.matches('.*//.*');
+    }
+    function screenshotsValid(value) {
+      return value is list && value.size() <= 6
+        && (value.size() < 1 || imageValid(value[0]))
+        && (value.size() < 2 || imageValid(value[1]))
+        && (value.size() < 3 || imageValid(value[2]))
+        && (value.size() < 4 || imageValid(value[3]))
+        && (value.size() < 5 || imageValid(value[4]))
+        && (value.size() < 6 || imageValid(value[5]));
+    }
+    function requirementsValid(value) {
+      return value is map && value.keys().hasAll(['minimum','recommended'])
+        && value.keys().hasOnly(['minimum','recommended'])
+        && text(value.minimum, 1, 2000) && text(value.recommended, 0, 2000);
+    }
+    function releaseValid(value) {
+      return value is map
+        && value.keys().hasAll(['version','downloadUrl','fileName','sizeBytes','sha256','releaseDate','notes','signatureStatus'])
+        && value.keys().hasOnly(['version','downloadUrl','fileName','sizeBytes','sha256','releaseDate','notes','signatureStatus'])
+        && text(value.version, 1, 64) && value.version.matches('^[A-Za-z0-9][A-Za-z0-9._-]*$')
+        && text(value.downloadUrl, 1, 500)
+        && value.downloadUrl.matches('^https://github[.]com/glapinski2021-ux/[A-Za-z0-9_.-]+/releases/download/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+        && text(value.fileName, 1, 180) && value.fileName.matches('^[A-Za-z0-9_-][A-Za-z0-9._-]*[.](exe|msi|zip)$')
+        && value.downloadUrl.split('/')[8] == value.fileName
+        && value.sizeBytes is int && value.sizeBytes > 0 && value.sizeBytes < 2147483648
+        && value.sha256 is string && value.sha256.matches('^[0-9a-f]{64}$')
+        && value.releaseDate is int && value.releaseDate > 0
+        && text(value.notes, 0, 10000)
+        && value.signatureStatus in ['unknown','unsigned','signed'];
+    }
+    function softwareValid(data, slug) {
+      return data.keys().hasAll(['slug','name','tagline','description','category','icon','screenshots','platform','requirements','features','published','featured','currentRelease','createdAt','updatedAt'])
+        && data.keys().hasOnly(['slug','name','tagline','description','category','icon','screenshots','platform','requirements','features','published','featured','currentRelease','createdAt','updatedAt'])
+        && slugValid(data.slug) && data.slug == slug
+        && text(data.name, 1, 120) && text(data.tagline, 0, 200)
+        && text(data.description, 1, 20000) && categoryValid(data.category)
+        && text(data.icon, 1, 500)
+        && (data.icon.matches('^[A-Za-z][A-Za-z0-9]*$') || imageValid(data.icon))
+        && screenshotsValid(data.screenshots)
+        && data.platform in ['windows-x64','windows-arm64','windows-x86','windows-multi']
+        && requirementsValid(data.requirements) && text(data.features, 0, 10000)
+        && data.published is bool && data.featured is bool
+        && (data.currentRelease == null || releaseValid(data.currentRelease))
+        && (!data.published || data.currentRelease != null)
+        && data.createdAt is int && data.createdAt > 0
+        && data.updatedAt is int && data.updatedAt >= data.createdAt;
+    }
+    function versionValid(data, versionId) {
+      return data.keys().hasAll(['published','release'])
+        && data.keys().hasOnly(['published','release'])
+        && data.published is bool && releaseValid(data.release)
+        && data.release.version == versionId;
+    }
+    match /softwares/{slug} {
+      allow get: if isAdmin() || resource.data.published == true;
+      allow list: if isAdmin() || (resource.data.published == true
+        && request.query.limit <= 50);
+      allow create: if isAdmin() && softwareValid(request.resource.data, slug);
+      allow update: if isAdmin() && softwareValid(request.resource.data, slug)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
+      // Unpublish first; physical deletion must include explicit version cleanup.
+      allow delete: if false;
+      match /versions/{versionId} {
+        function publicVersion() {
+          return resource.data.published == true
+            && get(/databases/$(database)/documents/softwares/$(slug)).data.published == true;
+        }
+        allow get: if isAdmin() || publicVersion();
+        allow list: if isAdmin() || (publicVersion() && request.query.limit <= 30);
+        allow create, update: if isAdmin()
+          && exists(/databases/$(database)/documents/softwares/$(slug))
+          && versionValid(request.resource.data, versionId);
+        allow delete: if isAdmin();
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
   }
 }
