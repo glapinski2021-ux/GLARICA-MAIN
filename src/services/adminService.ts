@@ -1,5 +1,7 @@
 import { collection, doc, getDocsFromServer, limit, orderBy, query, runTransaction, startAfter, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { getFirebaseServices } from './firebaseClient';
+import { buildDraft, type Metadata } from '../types/adminModel';
+export type { Metadata } from '../types/adminModel';
 import { isCatalogSoftware, isCatalogVersion, isReleaseAsset, validSlug, type CatalogSoftware, type CatalogVersion, type ReleaseAsset } from '../types/catalog';
 
 export const configuredAdminUid = (import.meta.env.VITE_GLARICA_ADMIN_UID || '').trim();
@@ -19,12 +21,6 @@ export async function listAdminPrograms(cursor?:QueryDocumentSnapshot) {
   const result=await getDocsFromServer(q);
   const items=result.docs.map(x=>{const data=x.data();if(!isCatalogSoftware(data,x.id))throw Error('Registro inválido: '+x.id);return data});
   return {items,cursor:result.docs.at(-1),hasMore:result.size===30};
-}
-export type Metadata=Omit<CatalogSoftware,'published'|'currentRelease'|'createdAt'|'updatedAt'>;
-export function buildDraft(metadata:Metadata,now=Date.now()):CatalogSoftware {
-  const draft={...metadata,published:false,currentRelease:null,createdAt:now,updatedAt:now};
-  if(!isCatalogSoftware(draft,draft.slug))throw Error('Confira todos os campos obrigatórios, imagens e limites.');
-  return draft;
 }
 export async function saveMetadata(metadata:Metadata,create:boolean){
   const db=await assertAdmin();

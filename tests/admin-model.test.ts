@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { buildDraft, type Metadata } from '../src/types/adminModel.ts';
+const now=1760000000000;
+const metadata:Metadata={slug:'unit-test',name:'Unit test',tagline:'',description:'test in memory only',category:'system-utilities',icon:'Layers',screenshots:[],platform:'windows-x64',requirements:{minimum:'Windows',recommended:''},features:'',featured:false};
+const draft=buildDraft(metadata,now);
+assert.equal(draft.published,false);
+assert.equal(draft.currentRelease,null);
+assert.equal(draft.createdAt,now);
+assert.equal(draft.updatedAt,now);
+assert.equal(draft.slug,metadata.slug);
+assert.throws(()=>buildDraft({...metadata,slug:'Invalid Slug'},now));
+assert.throws(()=>buildDraft({...metadata,name:''},now));
+assert.throws(()=>buildDraft({...metadata,requirements:{minimum:'',recommended:''}},now));
+assert.throws(()=>buildDraft({...metadata,screenshots:['/assets/../private']},now));
+assert.throws(()=>buildDraft({...metadata,screenshots:Array(7).fill('/assets/a.png')},now));
+assert.throws(()=>buildDraft(metadata,0));
+assert.equal(buildDraft({...metadata,published:true} as Metadata,now).published,false);
+console.log('ADMIN_MODEL_TESTS_PASS=12');
