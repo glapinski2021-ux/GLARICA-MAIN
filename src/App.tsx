@@ -42,7 +42,7 @@ export default function App(){
     getPublishedSoftware(slug).then(result=>{if(active){setDetail(result);setDetailState(result?'ready':'missing')}}).catch(()=>{if(active)setDetailState('error')});
     return()=>{active=false};
   },[slug,detailRetry,items]);
-  useEffect(()=>{if(slug===null){const id=hash||'inicio';requestAnimationFrame(()=>{if(id==='inicio')window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(id)?.scrollIntoView({behavior:'smooth'})})}},[hash,slug]);
+  useEffect(()=>{if(admin){window.scrollTo(0,0);return}if(slug===null){const id=hash||'inicio';requestAnimationFrame(()=>{if(id==='inicio')window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(id)?.scrollIntoView({behavior:'smooth'})})}},[hash,slug,admin]);
 
   function navigate(section:string){const next=section==='inicio'?'':section;if(hash===next){if(!next)window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(next)?.scrollIntoView({behavior:'smooth'});}else window.location.hash=next}
   async function more(){if(!page||loadingMore)return;setLoadingMore(true);setPageError(null);try{const next=await getNextCatalogPage(page);setPage(next);setItems(prev=>Array.from(new Map([...prev,...next.items].map(x=>[x.slug,x])).values()))}catch{setPageError('page-unavailable')}finally{setLoadingMore(false)}}
@@ -50,7 +50,7 @@ export default function App(){
     <div className="fixed inset-0 bg-tech-grid opacity-30 pointer-events-none z-0" aria-hidden="true"/>
     <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-white/[0.035] via-[#C0C0C0]/[0.015] to-transparent blur-3xl pointer-events-none z-0" aria-hidden="true"/>
     <Navbar onNavigate={navigate} currentSection={slug!==null?'programas':hash||'inicio'}/>
-    <main className="flex-1 relative z-10">
+    <main className={`flex-1 relative z-10 ${admin||slug!==null?'pt-24':''}`}>
       {admin?<Suspense fallback={<p role="status" className="p-12 text-center">Carregando painel...</p>}><AdminPanel onBack={()=>navigate('inicio')}/></Suspense>:slug!==null?(detailState==='ready'&&detail&&detail.slug===slug?<SoftwareDetail key={detail.slug} software={detail} onBack={()=>navigate('programas')}/>:<section className="max-w-2xl mx-auto p-8 py-24 text-center"><h1 role="status" className="text-xl font-bold mb-4">{detailState==='error'?'Não foi possível carregar o programa':detailState==='missing'?'Programa não encontrado':'Carregando programa...'}</h1>{detailState==='error'&&<button className="underline mr-4" onClick={()=>setDetailRetry(x=>x+1)}>Tentar novamente</button>}<button onClick={()=>navigate('programas')} className="underline text-sm">Voltar ao catálogo</button></section>):<>
         <Hero onExploreClick={()=>navigate('programas')} onAboutClick={()=>navigate('sobre')}/>
         <SoftwareCatalog softwares={items} loading={loading} error={error} hasMore={page?.hasMore??false} loadingMore={loadingMore} pageError={pageError} onRetry={()=>void load(true)} onMore={()=>void more()} onSelectSoftware={sw=>{window.location.hash='programa/'+sw.slug}}/>
