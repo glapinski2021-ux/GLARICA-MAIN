@@ -29,20 +29,20 @@ export const AboutSection: React.FC = () => {
               Em uma época em que utilitários simples chegam a consumir centenas de megabytes de memória RAM por serem construídos em navegadores encapsulados, a <strong className="text-white">GLARICA CORP.</strong> adota a filosofia da engenharia rigorosa.
             </p>
             <p>
-              Nossos programas são compilados especificamente para a arquitetura do Windows, aproveitando aceleração de hardware Direct3D/DirectWrite, threads concorrentes assíncronas e acesso de baixo nível aos subsistemas de I/O e rede.
+              O catálogo será composto por programas próprios para Windows, com informações sobre requisitos, versões e formatos de distribuição.
             </p>
             <p>
-              Acreditamos que você é o único proprietário do seu computador. Por essa razão, nenhum de nossos softwares contém telemetria oculta, anúncios, instaladores patrocinados ou processos fantasmas em segundo plano.
+              Priorizamos transparência sobre o funcionamento de cada programa e a privacidade de quem utiliza o site.
             </p>
 
             <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 bg-[#111111] border border-[#242424] rounded-lg">
-                <div className="text-2xl font-extrabold text-white font-mono mb-1">0%</div>
-                <div className="text-xs text-[#777777]">Telemetria intrusiva ou coleta de dados privados</div>
+                <div className="text-2xl font-extrabold text-white font-mono mb-1">Livre</div>
+                <div className="text-xs text-[#777777]">Acesso ao catálogo sem cadastro</div>
               </div>
               <div className="p-4 bg-[#111111] border border-[#242424] rounded-lg">
-                <div className="text-2xl font-extrabold text-white font-mono mb-1">&lt; 300ms</div>
-                <div className="text-xs text-[#777777]">Tempo médio de inicialização a frio</div>
+                <div className="text-2xl font-extrabold text-white font-mono mb-1">SHA-256</div>
+                <div className="text-xs text-[#777777]">Checksum dos arquivos publicados</div>
               </div>
             </div>
           </div>
@@ -56,19 +56,19 @@ export const AboutSection: React.FC = () => {
             <ul className="space-y-4 text-xs text-[#C0C0C0]">
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-[#C0C0C0] shrink-0 mt-0.5" />
-                <span><strong>Desempenho Nativo:</strong> Código compilado em C++ e Rust sem runtimes pesados descartáveis.</span>
+                <span><strong>Desempenho:</strong> Informações específicas para cada programa.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-[#C0C0C0] shrink-0 mt-0.5" />
-                <span><strong>Desinstalação Limpa:</strong> Sem deixar arquivos órfãos no Registro do Windows ou pastas ocultas no AppData.</span>
+                <span><strong>Desinstalação Limpa:</strong> Instruções de instalação e remoção quando aplicáveis.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-[#C0C0C0] shrink-0 mt-0.5" />
-                <span><strong>Transparência Criptográfica:</strong> Todos os instaladores acompanham soma de verificação SHA-256 pública.</span>
+                <span><strong>Transparência Criptográfica:</strong> O catálogo exibirá o checksum SHA-256 de cada arquivo publicado.</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="w-4 h-4 text-[#C0C0C0] shrink-0 mt-0.5" />
-                <span><strong>Compatibilidade Windows 11 & 10:</strong> Suporte completo aos modos de exibição escuro, Fluent Design e telas High-DPI.</span>
+                <span><strong>Compatibilidade Windows 11 & 10:</strong> A compatibilidade será descrita individualmente.</span>
               </li>
             </ul>
           </div>

@@ -3,7 +3,7 @@ import { Shield, FileText, X } from 'lucide-react';
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
-  onOpenAdminPreview: () => void;
+  onOpenAdminPreview?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdminPreview }) => {
@@ -99,7 +99,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdminPreview }
                   <span>Política de Privacidade (Zero Telemetria)</span>
                 </button>
               </li>
-              <li className="pt-2">
+              {onOpenAdminPreview && <li className="pt-2">
                 <button
                   onClick={onOpenAdminPreview}
                   className="text-[11px] font-mono text-[#666666] hover:text-[#C0C0C0] transition-colors cursor-pointer flex items-center gap-1"
@@ -107,7 +107,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenAdminPreview }
                 >
                   <span>[ Gerenciamento de Programas · Modo Desenvolvedor ]</span>
                 </button>
-              </li>
+              </li>}
             </ul>
           </div>
 

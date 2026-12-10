@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Software, SoftwareCategory } from './types/software';
-import { softwareService } from './services/softwareService';
+import { useCallback, useEffect, useState } from 'react';
+import { getCatalog, getNextCatalogPage, getPublishedSoftware, type CatalogPage, type PublicSoftware } from './services/catalogService';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { SoftwareCatalog } from './components/SoftwareCatalog';
@@ -8,168 +7,53 @@ import { SoftwareDetail } from './components/SoftwareDetail';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { DownloadModal } from './components/DownloadModal';
-import { AdminPreviewDrawer } from './components/AdminPreviewDrawer';
 
-export default function App() {
-  const [softwares, setSoftwares] = useState<Software[]>([]);
-  const [categories, setCategories] = useState<SoftwareCategory[]>([]);
-  const [selectedSoftware, setSelectedSoftware] = useState<Software | null>(null);
-  const [downloadTarget, setDownloadTarget] = useState<Software | null>(null);
-  const [isAdminDrawerOpen, setIsAdminDrawerOpen] = useState(false);
-  const [currentSection, setCurrentSection] = useState('inicio');
+const getHash=()=>window.location.hash.replace(/^#/,'');
+const getSlug=(hash:string)=>/^(?:programa|software)\//.test(hash)?hash.split('/').slice(1).join('/'):null;
 
-  // Carrega lista de softwares do repositório
-  const loadData = useCallback(async () => {
-    const list = await softwareService.getAll();
-    setSoftwares(list);
-    setCategories(softwareService.getCategories());
-    return list;
-  }, []);
+export default function App(){
+  const [hash,setHash]=useState(getHash);
+  const [items,setItems]=useState<PublicSoftware[]>([]);
+  const [page,setPage]=useState<CatalogPage|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState<string|null>(null);
+  const [loadingMore,setLoadingMore]=useState(false);
+  const [pageError,setPageError]=useState<string|null>(null);
+  const [detail,setDetail]=useState<PublicSoftware|null>(null);
+  const [detailState,setDetailState]=useState<'loading'|'ready'|'missing'|'error'>('loading');
+  const [detailRetry,setDetailRetry]=useState(0);
+  const slug=getSlug(hash);
 
-  // Sincronização com a URL via hash (para URLs compartilháveis de cada software)
-  const syncWithHash = useCallback((currentList: Software[]) => {
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash.startsWith('programa/') || hash.startsWith('software/')) {
-      const slug = hash.split('/')[1];
-      if (slug) {
-        const found = currentList.find((s) => s.slug.toLowerCase() === slug.toLowerCase());
-        if (found) {
-          setSelectedSoftware(found);
-          window.scrollTo({ top: 0, behavior: 'instant' as any });
-          return;
-        }
-      }
-    }
-    // Caso contrário, limpa seleção se estiver na home
-    if (!hash.startsWith('programa/') && !hash.startsWith('software/')) {
-      setSelectedSoftware(null);
-    }
-  }, []);
+  const load=useCallback(async(force=false)=>{
+    setLoading(true);setError(null);setPageError(null);
+    try{const p=await getCatalog(force);setItems(p.items);setPage(p)}
+    catch{setError('catalog-unavailable')}
+    finally{setLoading(false)}
+  },[]);
+  useEffect(()=>{void load()},[load]);
+  useEffect(()=>{const update=()=>setHash(getHash());window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);
+  useEffect(()=>{
+    if(slug===null)return;
+    let active=true;setDetail(null);setDetailState('loading');window.scrollTo(0,0);
+    const found=items.find(x=>x.slug===slug);
+    if(found){setDetail(found);setDetailState('ready');return}
+    getPublishedSoftware(slug).then(result=>{if(active){setDetail(result);setDetailState(result?'ready':'missing')}}).catch(()=>{if(active)setDetailState('error')});
+    return()=>{active=false};
+  },[slug,detailRetry,items]);
+  useEffect(()=>{if(slug===null){const id=hash||'inicio';requestAnimationFrame(()=>{if(id==='inicio')window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(id)?.scrollIntoView({behavior:'smooth'})})}},[hash,slug]);
 
-  useEffect(() => {
-    loadData().then((list) => {
-      syncWithHash(list);
-    });
-
-    const handleHashChange = async () => {
-      const list = await softwareService.getAll();
-      syncWithHash(list);
-    };
-
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [loadData, syncWithHash]);
-
-  // Navegação para página individual de software com atualização de URL
-  const handleSelectSoftware = (software: Software) => {
-    setSelectedSoftware(software);
-    window.location.hash = `programa/${software.slug}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Retorno ao catálogo principal
-  const handleBackToCatalog = () => {
-    setSelectedSoftware(null);
-    window.location.hash = 'programas';
-    setTimeout(() => {
-      const element = document.getElementById('programas');
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 50);
-  };
-
-  // Navegação pelos links da Navbar
-  const handleNavigate = (sectionId: string) => {
-    if (selectedSoftware) {
-      setSelectedSoftware(null);
-      window.location.hash = sectionId;
-    }
-
-    setCurrentSection(sectionId);
-
-    setTimeout(() => {
-      if (sectionId === 'inicio') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        window.location.hash = '';
-      } else {
-        const el = document.getElementById(sectionId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          window.location.hash = sectionId;
-        }
-      }
-    }, 100);
-  };
-
-  // Inicia fluxo de download com feedback
-  const handleDownload = (software: Software) => {
-    setDownloadTarget(software);
-  };
-
-  return (
-    <div className="min-h-screen bg-[#080808] text-white flex flex-col font-sans selection:bg-[#242424] selection:text-white relative">
-      {/* Background Contínuo Unificado: Tech-grid e iluminação sutil integrada por todo o site */}
-      <div className="fixed inset-0 bg-tech-grid opacity-30 pointer-events-none z-0" aria-hidden="true" />
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-white/[0.035] via-[#C0C0C0]/[0.015] to-transparent blur-3xl pointer-events-none z-0" aria-hidden="true" />
-
-      {/* Top Bar Fixa e Responsiva */}
-      <Navbar
-        onNavigate={handleNavigate}
-        currentSection={selectedSection(currentSection, selectedSoftware)}
-      />
-
-      {/* Roteamento Condicional: Página Individual do Software vs Visão Principal */}
-      <main className="flex-1 relative z-10">
-        {selectedSoftware ? (
-          <SoftwareDetail
-            software={selectedSoftware}
-            onBack={handleBackToCatalog}
-            onDownload={handleDownload}
-          />
-        ) : (
-          <>
-            <Hero
-              onExploreClick={() => handleNavigate('programas')}
-              onAboutClick={() => handleNavigate('sobre')}
-            />
-            <SoftwareCatalog
-              softwares={softwares}
-              categories={categories}
-              onSelectSoftware={handleSelectSoftware}
-              onDownloadSoftware={handleDownload}
-            />
-            <AboutSection />
-            <ContactSection />
-          </>
-        )}
-      </main>
-
-      {/* Rodapé Corporativo */}
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenAdminPreview={() => setIsAdminDrawerOpen(true)}
-      />
-
-      {/* Diálogo de Feedback e Execução de Download */}
-      <DownloadModal
-        software={downloadTarget}
-        onClose={() => setDownloadTarget(null)}
-      />
-
-      {/* Painel de Demonstração do Gerenciamento para o Proprietário */}
-      <AdminPreviewDrawer
-        softwares={softwares}
-        isOpen={isAdminDrawerOpen}
-        onClose={() => setIsAdminDrawerOpen(false)}
-        onDataChanged={loadData}
-      />
-    </div>
-  );
-}
-
-function selectedSection(current: string, selectedSoftware: Software | null): string {
-  if (selectedSoftware) return 'programas';
-  return current;
+  function navigate(section:string){const next=section==='inicio'?'':section;if(hash===next){if(!next)window.scrollTo({top:0,behavior:'smooth'});else document.getElementById(next)?.scrollIntoView({behavior:'smooth'});}else window.location.hash=next}
+  async function more(){if(!page||loadingMore)return;setLoadingMore(true);setPageError(null);try{const next=await getNextCatalogPage(page);setPage(next);setItems(prev=>Array.from(new Map([...prev,...next.items].map(x=>[x.slug,x])).values()))}catch{setPageError('page-unavailable')}finally{setLoadingMore(false)}}
+  return <div className="min-h-screen bg-[#080808] text-white flex flex-col font-sans relative">
+    <div className="fixed inset-0 bg-tech-grid opacity-30 pointer-events-none z-0" aria-hidden="true"/>
+    <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-gradient-to-b from-white/[0.035] via-[#C0C0C0]/[0.015] to-transparent blur-3xl pointer-events-none z-0" aria-hidden="true"/>
+    <Navbar onNavigate={navigate} currentSection={slug!==null?'programas':hash||'inicio'}/>
+    <main className="flex-1 relative z-10">
+      {slug!==null?(detailState==='ready'&&detail&&detail.slug===slug?<SoftwareDetail key={detail.slug} software={detail} onBack={()=>navigate('programas')}/>:<section className="max-w-2xl mx-auto p-8 py-24 text-center"><h1 role="status" className="text-xl font-bold mb-4">{detailState==='error'?'Não foi possível carregar o programa':detailState==='missing'?'Programa não encontrado':'Carregando programa...'}</h1>{detailState==='error'&&<button className="underline mr-4" onClick={()=>setDetailRetry(x=>x+1)}>Tentar novamente</button>}<button onClick={()=>navigate('programas')} className="underline text-sm">Voltar ao catálogo</button></section>):<>
+        <Hero onExploreClick={()=>navigate('programas')} onAboutClick={()=>navigate('sobre')}/>
+        <SoftwareCatalog softwares={items} loading={loading} error={error} hasMore={page?.hasMore??false} loadingMore={loadingMore} pageError={pageError} onRetry={()=>void load(true)} onMore={()=>void more()} onSelectSoftware={sw=>{window.location.hash='programa/'+sw.slug}}/>
+        <AboutSection/><ContactSection/>
+      </>}
+    </main><Footer onNavigate={navigate}/>
+  </div>
 }

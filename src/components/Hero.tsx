@@ -30,7 +30,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onAboutClick }) => {
             <span aria-hidden="true" className="text-[#383838]">·</span>
             <span>Alta Performance</span>
             <span aria-hidden="true" className="text-[#383838]">·</span>
-            <span>64-bit Puro</span>
+            <span>Downloads gratuitos</span>
           </div>
 
           {/* Headline marcante e compacta */}
@@ -65,20 +65,20 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onAboutClick }) => {
             <div className="p-3.5 bg-[#111111]/80 border border-[#242424] rounded-lg hover:border-[#C0C0C0]/30 transition-colors">
               <div className="flex items-center gap-2 mb-1">
                 <Cpu className="w-4 h-4 text-[#C0C0C0] shrink-0" />
-                <h3 className="text-xs font-semibold text-white tracking-wide">Nativo C++/Rust</h3>
+                <h3 className="text-xs font-semibold text-white tracking-wide">Programas gratuitos</h3>
               </div>
               <p className="text-[11px] text-[#777777] leading-normal">
-                Baixo consumo de RAM e alta eficiência sem runtimes pesados.
+                Acesso direto aos programas, sem cadastro para baixar.
               </p>
             </div>
 
             <div className="p-3.5 bg-[#111111]/80 border border-[#242424] rounded-lg hover:border-[#C0C0C0]/30 transition-colors">
               <div className="flex items-center gap-2 mb-1">
                 <Shield className="w-4 h-4 text-[#C0C0C0] shrink-0" />
-                <h3 className="text-xs font-semibold text-white tracking-wide">Zero Telemetria</h3>
+                <h3 className="text-xs font-semibold text-white tracking-wide">Transparência</h3>
               </div>
               <p className="text-[11px] text-[#777777] leading-normal">
-                Privacidade total e integridade verificada com hash SHA-256.
+                Informações de versão e checksum SHA-256 de cada arquivo.
               </p>
             </div>
 
@@ -88,7 +88,7 @@ export const Hero: React.FC<HeroProps> = ({ onExploreClick, onAboutClick }) => {
                 <h3 className="text-xs font-semibold text-white tracking-wide">Windows 11 & 10</h3>
               </div>
               <p className="text-[11px] text-[#777777] leading-normal">
-                Arquitetura 64-bit pura com opções instaláveis e portáteis.
+                Consulte a compatibilidade e os requisitos de cada programa.
               </p>
             </div>
           </div>

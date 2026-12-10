@@ -35,19 +35,19 @@ export const ContactSection: React.FC = () => {
   const faqs = [
     {
       question: 'Os softwares da GLARICA CORP. funcionam no Windows 10 e Windows 11?',
-      answer: 'Sim. Todos os nossos programas são compilados e homologados para arquiteturas de 64 bits (x64) do Windows 10 (versão 1909 ou superior) e Windows 11 em todas as compilações atuais, incluindo 23H2 e 24H2.'
+      answer: 'A compatibilidade será informada na página de cada programa.',
     },
     {
       question: 'Por que o Windows SmartScreen exibe um alerta durante o download ou execução?',
-      answer: 'O Microsoft Defender SmartScreen exibe avisos preventivos em executáveis novos que ainda estão construindo reputação nos servidores de telemetria da Microsoft. Todos os nossos arquivos são acompanhados da soma de verificação SHA-256 para você conferir a autenticidade antes de executar. Basta clicar em "Mais informações" e "Executar assim mesmo".'
+      answer: 'O SmartScreen pode alertar sobre arquivos pouco conhecidos. Verifique a origem, o checksum e os avisos do Windows antes de executar qualquer arquivo.',
     },
     {
       question: 'Vocês oferecem versões portáteis que não necessitam de instalação?',
-      answer: 'Sim, sempre que a arquitetura do software permite, disponibilizamos pacotes portáteis em formato .zip (como o GLARICA System Tuner), que podem ser executados diretamente de unidades externas sem tocar no Registro do Windows.'
+      answer: 'Quando uma versão portátil estiver disponível, seu formato será indicado no catálogo.',
     },
     {
       question: 'Como funcionam as atualizações dos programas?',
-      answer: 'Cada programa possui verificação nativa de versão que consulta nossos manifestos sem enviar dados pessoais. Você também pode baixar as versões mais recentes a qualquer momento diretamente aqui em nosso catálogo oficial.'
+      answer: 'As versões publicadas e seus históricos estarão disponíveis nas páginas dos programas.',
     }
   ];
 
