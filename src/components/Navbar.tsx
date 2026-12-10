@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -9,6 +9,8 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButton=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{if(!mobileMenuOpen)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMobileMenuOpen(false);menuButton.current?.focus()}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[mobileMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -39,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8">
+        <div className="flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Zone - Logotipo oficial GLARICA CORP. */}
           <button
             onClick={() => handleLinkClick('inicio')}
@@ -62,12 +64,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
           </button>
 
           {/* Zone 2: Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
+          <nav aria-label="Navegação principal" className="hidden lg:flex items-center gap-8 text-sm font-medium">
             {navLinks.map((link) => {
               const isActive = currentSection === link.id;
               return (
                 <button
                   key={link.id}
+                  aria-current={isActive?'page':undefined}
                   onClick={() => handleLinkClick(link.id)}
                   className={`transition-colors whitespace-nowrap cursor-pointer py-1 relative text-sm tracking-wide ${
                     isActive
@@ -85,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
           </nav>
 
           {/* Zone 3: 1 Primary Action */}
-          <div className="hidden md:flex items-center gap-4 shrink-0">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <button
               onClick={() => handleLinkClick('programas')}
               className="px-4 py-2 text-xs font-semibold tracking-wider uppercase text-black bg-white hover:bg-[#C0C0C0] active:scale-[0.98] transition-all rounded-md shadow-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
@@ -96,12 +99,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
           </div>
 
           {/* Mobile menu button */}
-          <div className="flex md:hidden items-center">
+          <div className="flex lg:hidden items-center">
             <button
+              ref={menuButton}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 text-[#C0C0C0] hover:text-white hover:bg-[#181818] rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
               aria-label="Alternar menu de navegação"
               aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen?'mobile-navigation':undefined}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -111,11 +116,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0e0e0e] border-b border-[#242424] px-5 py-6 space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
+        <nav id="mobile-navigation" aria-label="Navegação móvel" className="lg:hidden bg-[#0e0e0e] border-b border-[#242424] px-5 py-6 space-y-4 animate-in fade-in slide-in-from-top-4 duration-200">
           <div className="flex flex-col space-y-3">
             {navLinks.map((link) => (
               <button
                 key={link.id}
+                aria-current={currentSection===link.id?'page':undefined}
                 onClick={() => handleLinkClick(link.id)}
                 className={`text-left px-3 py-2.5 rounded-lg text-base font-medium transition-colors cursor-pointer ${
                   currentSection === link.id
@@ -136,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentSection }) =>
               <ArrowUpRight className="w-4 h-4 text-black" />
             </button>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
