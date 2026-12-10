@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local project continuity and service caches
+/CONTEXTO GERAL E INSTRU*.md
+.firebase/
+.wrangler/
